@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.projeto.domain.dtos.FornecedorDtoIn;
 import com.projeto.domain.dtos.FornecedorDtoOut;
 import com.projeto.domain.entities.Fornecedor;
+import com.projeto.domain.exceptions.FornecedorDeveTerNomeValidoException;
 import com.projeto.domain.exceptions.FornecedorNaoEncontradoException;
 import com.projeto.domain.repository.FornecedorRepository;
 import org.modelmapper.ModelMapper;
@@ -22,6 +23,9 @@ public class FornecedorService implements IFornecedorService {
 
     @Override
     public FornecedorDtoOut criar(FornecedorDtoIn fornecedorIn) {
+        if(fornecedorIn.getNome() == null || fornecedorIn.getNome().isBlank()) {
+            throw new FornecedorDeveTerNomeValidoException();
+        }
         var mapper = new ModelMapper();
         var fornecedor = mapper.map(fornecedorIn, Fornecedor.class);
         fornecedor = fornecedorRepository.save(fornecedor);
@@ -40,6 +44,9 @@ public class FornecedorService implements IFornecedorService {
 
     @Override
     public FornecedorDtoOut atualizar(UUID id, FornecedorDtoIn fornecedorIn) {
+        if(fornecedorIn.getNome() == null || fornecedorIn.getNome().isBlank()) {
+            throw new FornecedorDeveTerNomeValidoException();
+        }
         var fornecedor = fornecedorRepository.findById(id)
             .orElseThrow(() -> new FornecedorNaoEncontradoException(id));
         var mapper = new ModelMapper();
@@ -62,14 +69,14 @@ public class FornecedorService implements IFornecedorService {
     @Override
     public List<FornecedorDtoOut> consultar(int page, int size, String direction) {
         var sort = direction.equalsIgnoreCase("asc") ? 
-                    Sort.by(Sort.Order.asc("nome")) : 
-                    Sort.by(Sort.Order.desc("nome"));
+            Sort.by(Sort.Order.asc("nome")) : 
+            Sort.by(Sort.Order.desc("nome"));
         var pageable = PageRequest.of(page, size, sort);
         var fornecedores = fornecedorRepository.findAll(pageable);
         var mapper = new ModelMapper();
         return fornecedores.stream()
-                .map(fornecedor -> mapper.map(fornecedor, FornecedorDtoOut.class))
-                .toList();
+            .map(fornecedor -> mapper.map(fornecedor, FornecedorDtoOut.class))
+            .toList();
     }
     
 }
