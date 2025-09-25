@@ -1,15 +1,16 @@
 package com.projeto.domain.services;
 
-import java.util.List;
 import java.util.UUID;
 
 import com.projeto.domain.dtos.ProdutoDtoIn;
 import com.projeto.domain.dtos.ProdutoDtoOut;
 import com.projeto.domain.entities.Fornecedor;
 import com.projeto.domain.entities.Produto;
+import com.projeto.domain.exceptions.ProdutoDeveTerNomeValidoException;
 import com.projeto.domain.exceptions.ProdutoNaoEncontradoException;
 import com.projeto.domain.repository.ProdutoRepository;
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
@@ -25,6 +26,9 @@ public class ProdutoService implements IProdutoService {
 
     @Override
     public ProdutoDtoOut criar(ProdutoDtoIn produtoIn) {
+        if(produtoIn.getNome() == null || produtoIn.getNome().isBlank()) {
+            throw new ProdutoDeveTerNomeValidoException();
+        }
         var mapper = new ModelMapper();
 
         var fornecedorOut = fornecedorService.buscar(produtoIn.getFornecedorId());
@@ -47,14 +51,17 @@ public class ProdutoService implements IProdutoService {
     }
 
     @Override
-    public ProdutoDtoOut atualizar(UUID id, ProdutoDtoIn ProdutoIn) {
-        var Produto = produtoRepository.findById(id)
+    public ProdutoDtoOut atualizar(UUID id, ProdutoDtoIn produtoIn) {
+        if(produtoIn.getNome() == null || produtoIn.getNome().isBlank()) {
+            throw new ProdutoDeveTerNomeValidoException();
+        }
+        var produto = produtoRepository.findById(id)
             .orElseThrow(() -> new ProdutoNaoEncontradoException(id));
         var mapper = new ModelMapper();
-        mapper.map(ProdutoIn, Produto);
-        Produto = produtoRepository.save(Produto);
-        var ProdutoOut = mapper.map(Produto, ProdutoDtoOut.class);
-        return ProdutoOut;
+        mapper.map(produtoIn, produto);
+        produto = produtoRepository.save(produto);
+        var produtoOut = mapper.map(produto, ProdutoDtoOut.class);
+        return produtoOut;
     }
 
     @Override
@@ -68,17 +75,14 @@ public class ProdutoService implements IProdutoService {
     }
 
     @Override
-    public List<ProdutoDtoOut> consultar(int page, int size, String sortBy, String direction) {
+    public Page<ProdutoDtoOut> consultar(int page, int size, String sortBy, String direction) {
         var sort = direction.equalsIgnoreCase("asc") ? 
                     Sort.by(Sort.Order.asc(sortBy)) : 
                     Sort.by(Sort.Order.desc(sortBy));
         var pageable = PageRequest.of(page, size, sort);
         var produtos = produtoRepository.findAll(pageable);
         var mapper = new ModelMapper();
-        return produtos.stream()
-                .map(produto -> mapper.map(produto, ProdutoDtoOut.class))
-                .toList();
+        return produtos.map(produto -> mapper.map(produto, ProdutoDtoOut.class));
     }
-
     
 }

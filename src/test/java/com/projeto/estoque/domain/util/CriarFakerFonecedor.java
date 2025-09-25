@@ -4,14 +4,13 @@ import java.util.UUID;
 
 import com.github.javafaker.Faker;
 import com.projeto.domain.dtos.FornecedorDtoIn;
-import com.projeto.domain.dtos.FornecedorDtoOut;
 import com.projeto.domain.entities.Fornecedor;
 
 public class CriarFakerFonecedor {
 
     private final static Faker faker = new Faker();
 
-    public static Fornecedor criarFonercedor(){
+    public static Fornecedor criarFornecedor(){
         Fornecedor fornecedor = new Fornecedor();
         fornecedor.setNome(faker.company().name());
         fornecedor.setId(UUID.randomUUID());
@@ -24,10 +23,4 @@ public class CriarFakerFonecedor {
         return fornecedorDtoIn;
     }
 
-    public static FornecedorDtoOut criaFornecedorDtoOut(){
-        FornecedorDtoOut fornecedorDtoOut = new FornecedorDtoOut();
-        fornecedorDtoOut.setId(UUID.randomUUID());
-        fornecedorDtoOut.setNome(faker.company().name());
-        return fornecedorDtoOut;
-    }
 }

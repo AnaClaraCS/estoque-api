@@ -1,6 +1,5 @@
 package com.projeto.domain.services;
 
-import java.util.List;
 import java.util.UUID;
 
 import com.projeto.domain.dtos.FornecedorDtoIn;
@@ -9,6 +8,8 @@ import com.projeto.domain.entities.Fornecedor;
 import com.projeto.domain.exceptions.FornecedorDeveTerNomeValidoException;
 import com.projeto.domain.exceptions.FornecedorNaoEncontradoException;
 import com.projeto.domain.repository.FornecedorRepository;
+
+import org.springframework.data.domain.Page;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -67,16 +68,16 @@ public class FornecedorService implements IFornecedorService {
     }
 
     @Override
-    public List<FornecedorDtoOut> consultar(int page, int size, String direction) {
+    public Page<FornecedorDtoOut> consultar(int page, int size, String direction) {
         var sort = direction.equalsIgnoreCase("asc") ? 
             Sort.by(Sort.Order.asc("nome")) : 
             Sort.by(Sort.Order.desc("nome"));
         var pageable = PageRequest.of(page, size, sort);
         var fornecedores = fornecedorRepository.findAll(pageable);
         var mapper = new ModelMapper();
-        return fornecedores.stream()
-            .map(fornecedor -> mapper.map(fornecedor, FornecedorDtoOut.class))
-            .toList();
+        return fornecedores.map(
+            fornecedor -> mapper.map(fornecedor, FornecedorDtoOut.class)
+        );
     }
     
 }

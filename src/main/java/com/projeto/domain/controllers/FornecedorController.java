@@ -1,9 +1,9 @@
 package com.projeto.domain.controllers;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,7 +51,7 @@ public class FornecedorController {
 
 	@GetMapping
 	// @Operation(summary = "Obter Fornecedores", description = "Endpoint para obter os Fornecedores.")
-	public ResponseEntity<List<FornecedorDtoOut>> get(
+	public ResponseEntity<Page<FornecedorDtoOut>> get(
 		@RequestParam(defaultValue = "0") int pagina,
 		@RequestParam(defaultValue = "25") int qtdRegistros,
 		@RequestParam(defaultValue = "asc") String tipoOrdenacao

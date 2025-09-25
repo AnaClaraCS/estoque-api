@@ -1,9 +1,9 @@
 package com.projeto.domain.controllers;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,11 +51,10 @@ public class ProdutoController {
 
 	@GetMapping
 	// @Operation(summary = "Obter Produtos", description = "Endpoint para obter os Produtos.")
-	public ResponseEntity<List<ProdutoDtoOut>> get(
+	public ResponseEntity<Page<ProdutoDtoOut>> get(
 		@RequestParam(defaultValue = "0") int pagina,
 		@RequestParam(defaultValue = "25") int qtdRegistros,
-		@RequestParam(defaultValue = "dataProduto") 
-		String campoOrdenacao,
+		@RequestParam(defaultValue = "nome") String campoOrdenacao,
 		@RequestParam(defaultValue = "asc") String tipoOrdenacao
 	){
 		return ResponseEntity.ok(produtoService.consultar(pagina, qtdRegistros, campoOrdenacao, tipoOrdenacao));
