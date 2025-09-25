@@ -20,37 +20,37 @@ import com.projeto.domain.services.ProdutoService;
 
 import org.springframework.web.bind.annotation.RequestBody;
 
-// import io.swagger.v3.oas.annotations.Operation;
-// import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/estoque/produtos")
-// @Tag(name = "Produtos", description = "Endpoints para gerenciamento de Produtos.")
+@Tag(name = "Produtos", description = "Endpoints para gerenciamento de Produtos.")
 public class ProdutoController {
 
 	@Autowired ProdutoService produtoService;
 
 	@PostMapping
-	// @Operation(summary = "Criar um Produto", description = "Endpoint para criar um novo Produto.")
+	@Operation(summary = "Criar um Produto", description = "Endpoint para criar um novo Produto.")
 	public ResponseEntity<ProdutoDtoOut> post(@RequestBody @Valid ProdutoDtoIn request) {
 		return ResponseEntity.ok(produtoService.criar(request));
 	}
 
 	@PutMapping("/{id}")
-	// @Operation(summary = "Atualizar um Produto", description = "Endpoint para atualizar um Produto existente.")
+	@Operation(summary = "Atualizar um Produto", description = "Endpoint para atualizar um Produto existente.")
 	public ResponseEntity<ProdutoDtoOut> put(@PathVariable UUID id, @RequestBody @Valid ProdutoDtoIn request) {
 		return ResponseEntity.ok(produtoService.atualizar(id, request));
 	}
 
 	@DeleteMapping("/{id}")
-	// @Operation(summary = "Excluir um Produto", description = "Endpoint para excluir um Produto existente.")
+	@Operation(summary = "Excluir um Produto", description = "Endpoint para excluir um Produto existente.")
 	public ResponseEntity<ProdutoDtoOut> delete(@PathVariable UUID id) {
 		return ResponseEntity.ok(produtoService.deletar(id));
 	}
 
 	@GetMapping
-	// @Operation(summary = "Obter Produtos", description = "Endpoint para obter os Produtos.")
+	@Operation(summary = "Obter Produtos", description = "Endpoint para obter os Produtos.")
 	public ResponseEntity<Page<ProdutoDtoOut>> get(
 		@RequestParam(defaultValue = "0") int pagina,
 		@RequestParam(defaultValue = "25") int qtdRegistros,
@@ -61,7 +61,7 @@ public class ProdutoController {
 	}
 
 	@GetMapping("/{id}")
-	// @Operation(summary = "Obter Produto por ID", description = "Endpoint para obter um Produto pelo ID.")
+	@Operation(summary = "Obter Produto por ID", description = "Endpoint para obter um Produto pelo ID.")
 	public ResponseEntity<ProdutoDtoOut> getById(@PathVariable UUID id) {
 		return ResponseEntity.ok(produtoService.buscar(id));
 	}
