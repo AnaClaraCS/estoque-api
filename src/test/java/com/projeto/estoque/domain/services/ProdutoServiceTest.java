@@ -18,6 +18,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
+import com.projeto.domain.components.RabbitMQProducer;
 import com.projeto.domain.entities.Produto;
 import com.projeto.domain.exceptions.ProdutoDeveTerNomeValidoException;
 import com.projeto.domain.exceptions.ProdutoNaoEncontradoException;
@@ -30,10 +31,12 @@ public class ProdutoServiceTest {
 
     private ProdutoRepository produtoRepository;
     private FornecedorService fornecedorService;
+    private RabbitMQProducer rabbitMQProducer;
 
     public void setUp() {
         mock(ProdutoRepository.class);
         mock(FornecedorService.class);
+        mock(RabbitMQProducer.class);
     }
     
     @Test
@@ -47,7 +50,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.save(any(Produto.class)))
             .thenReturn(produto);
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         var response = produtoService.criar(request);
 
         assert response != null;
@@ -64,7 +67,7 @@ public class ProdutoServiceTest {
         var request = CriarFakerProduto.criarProdutoDtoIn();
         request.setNome(null);
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         assertThrows(ProdutoDeveTerNomeValidoException.class, () -> {
             produtoService.criar(request);
         });
@@ -84,7 +87,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.save(any(Produto.class)))
             .thenReturn(produtoAtualizado);
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         var response = produtoService.atualizar(produtoExistente.getId(), request);
 
         assert response != null;
@@ -104,7 +107,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.findById(idInexistente))
             .thenReturn(java.util.Optional.empty());
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         
         assertThrows(ProdutoNaoEncontradoException.class, () -> {
             produtoService.atualizar(idInexistente, request);
@@ -121,7 +124,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.findById(produtoExistente.getId()))
             .thenReturn(java.util.Optional.of(produtoExistente));
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         
         assertThrows(ProdutoDeveTerNomeValidoException.class, () -> {
             produtoService.atualizar(produtoExistente.getId(), request);
@@ -136,7 +139,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.findById(produtoExistente.getId()))
             .thenReturn(java.util.Optional.of(produtoExistente));
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         var response = produtoService.buscar(produtoExistente.getId());
 
         assert response != null;
@@ -155,7 +158,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.findById(idInexistente))
             .thenReturn(java.util.Optional.empty());
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         
         assertThrows(ProdutoNaoEncontradoException.class, () -> {
             produtoService.buscar(idInexistente);
@@ -170,7 +173,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.findById(produtoExistente.getId()))
             .thenReturn(java.util.Optional.of(produtoExistente));
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         var response = produtoService.deletar(produtoExistente.getId());
 
         assert response != null;
@@ -190,7 +193,7 @@ public class ProdutoServiceTest {
         when(produtoRepository.findById(idInexistente))
             .thenReturn(java.util.Optional.empty());
 
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         
         assertThrows(ProdutoNaoEncontradoException.class, () -> {
             produtoService.deletar(idInexistente);
@@ -215,7 +218,7 @@ public class ProdutoServiceTest {
 
         when(produtoRepository.findAll(pageable)).thenReturn(produtosPage);
         
-        var produtoService = new ProdutoService(produtoRepository, fornecedorService);
+        var produtoService = new ProdutoService(produtoRepository, fornecedorService, rabbitMQProducer);
         var result = produtoService.consultar(page, size, sortBy, direction);
 
         assertNotNull(result);

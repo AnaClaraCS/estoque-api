@@ -2,8 +2,40 @@ services:
   postgres:
     image: 'postgres:latest'
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      POSTGRES_DB: estoque
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: senha
     ports:
-      - '5432'
+      - '5432:5432'
+    volumes:
+      - estoque-api_postgres_data:/var/lib/postgresql/data
+    networks:
+      - estoque-api-network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    environment:
+      - 'RABBITMQ_DEFAULT_PASS=secret'
+      - 'RABBITMQ_DEFAULT_USER=myuser'
+    container_name: estoque-rabbitmq
+    ports:
+    - "5672:5672"
+    - "15672:15672"
+    networks:
+    - estoque-api-network
+
+  # mongodb:
+  #   image: mongo:6
+  #   container_name: estoque-mongodb
+  #   ports:
+  #     - "27017:27017"
+  #   volumes:
+  #     - estoque-api_mongo_data:/data/db
+  #   networks:
+  #     - estoque-api-network
+
+volumes:
+  estoque-api_postgres_data:
+networks:
+  estoque-api-network:
+    driver: bridge
