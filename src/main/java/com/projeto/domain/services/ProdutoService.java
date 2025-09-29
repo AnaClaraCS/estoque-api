@@ -1,11 +1,14 @@
 package com.projeto.domain.services;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
+import com.projeto.domain.components.RabbitMQProducer;
 import com.projeto.domain.dtos.ProdutoDtoIn;
 import com.projeto.domain.dtos.ProdutoDtoOut;
 import com.projeto.domain.entities.Fornecedor;
 import com.projeto.domain.entities.Produto;
+import com.projeto.domain.events.ProdutoLog;
 import com.projeto.domain.exceptions.ProdutoDeveTerNomeValidoException;
 import com.projeto.domain.exceptions.ProdutoNaoEncontradoException;
 import com.projeto.domain.repository.ProdutoRepository;
@@ -18,10 +21,15 @@ public class ProdutoService implements IProdutoService {
 
     private final ProdutoRepository produtoRepository;
     private final FornecedorService fornecedorService;
+    private final RabbitMQProducer rabbitMQProducer;
 
-    public ProdutoService(ProdutoRepository produtoRepository, FornecedorService fornecedorService) {
+    public ProdutoService(
+        ProdutoRepository produtoRepository, 
+        FornecedorService fornecedorService,
+        RabbitMQProducer rabbitMQProducer) {
         this.produtoRepository = produtoRepository;
         this.fornecedorService = fornecedorService;
+        this.rabbitMQProducer = rabbitMQProducer;
     }
 
     @Override
@@ -38,6 +46,12 @@ public class ProdutoService implements IProdutoService {
         produto.setFornecedor(fornecedor);
         produto = produtoRepository.save(produto);
         var produtoOut = mapper.map(produto, ProdutoDtoOut.class);
+
+        var produtoLog = mapper.map(produto, ProdutoLog.class);
+        produtoLog.setFornecedorNome(fornecedor.getNome());
+        produtoLog.setTimestamp(LocalDate.now());
+        this.rabbitMQProducer.send(produtoLog);
+        
         return produtoOut;
     }
 
