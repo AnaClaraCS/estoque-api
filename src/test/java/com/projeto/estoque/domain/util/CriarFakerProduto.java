@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.github.javafaker.Faker;
 import com.projeto.domain.dtos.ProdutoDtoIn;
+import com.projeto.domain.dtos.ProdutoDtoOut;
 import com.projeto.domain.entities.Produto;
 
 public class CriarFakerProduto {
@@ -16,10 +17,11 @@ public class CriarFakerProduto {
         produto.setFornecedor(CriarFakerFonecedor.criarFornecedor());
         produto.setQuantidade(faker.number().numberBetween(1, 100));
         produto.setPreco(faker.number().randomDouble(2, 10, 500));
+        produto.setId(UUID.randomUUID());
         return produto;
     }
 
-    public static ProdutoDtoIn criarFakerProdutoDtoIn(){
+    public static ProdutoDtoIn criarProdutoDtoIn(){
         var produtoDtoIn = new ProdutoDtoIn();
         produtoDtoIn.setNome(faker.commerce().productName());
         produtoDtoIn.setFornecedorId(UUID.randomUUID());
@@ -27,5 +29,17 @@ public class CriarFakerProduto {
         produtoDtoIn.setPreco(faker.number().randomDouble(2, 10, 500));
         return produtoDtoIn;
     }
+
+     public static ProdutoDtoOut criarProdutoDtoOut(){
+        var produtoDtoOut = new ProdutoDtoOut();
+        produtoDtoOut.setNome(faker.commerce().productName());
+        produtoDtoOut.setFornecedorId(UUID.randomUUID());
+        produtoDtoOut.setQuantidade(faker.number().numberBetween(1, 100));
+        produtoDtoOut.setPreco(faker.number().randomDouble(2, 10, 500));
+        produtoDtoOut.setId(UUID.randomUUID());
+        return produtoDtoOut;
+    }
+
+
     
 }

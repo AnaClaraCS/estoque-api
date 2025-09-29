@@ -39,7 +39,7 @@ public class ProdutoServiceTest {
     @Test
     @DisplayName("Deve criar um produto com sucesso ")
     public void criarProdutoComSucesso(){
-        var request = CriarFakerProduto.criarFakerProdutoDtoIn();
+        var request = CriarFakerProduto.criarProdutoDtoIn();
         var mapper = new ModelMapper();
         var produto = mapper.map(request, Produto.class);
         produto.setId(UUID.randomUUID());
@@ -61,7 +61,7 @@ public class ProdutoServiceTest {
     @Test
     @DisplayName("Não deve criar um produto quando o nome for nulo")
     public void naoDeveCriarProdutoQuandoNomeForNulo(){
-        var request = CriarFakerProduto.criarFakerProdutoDtoIn();
+        var request = CriarFakerProduto.criarProdutoDtoIn();
         request.setNome(null);
 
         var produtoService = new ProdutoService(produtoRepository, fornecedorService);
@@ -74,7 +74,7 @@ public class ProdutoServiceTest {
     @DisplayName("Deve atualizar um produto com sucesso")
     public void atualizarProdutoComSucesso(){
         var produtoExistente = CriarFakerProduto.criarProduto();
-        var request = CriarFakerProduto.criarFakerProdutoDtoIn();
+        var request = CriarFakerProduto.criarProdutoDtoIn();
         var produtoAtualizado = produtoExistente;
         produtoAtualizado.setNome(request.getNome());
 
@@ -98,7 +98,7 @@ public class ProdutoServiceTest {
     @Test
     @DisplayName("Não deve atualizar um produto inexistente")
     public void naoDeveAtualizarProdutoInexistente(){
-        var request = CriarFakerProduto.criarFakerProdutoDtoIn();
+        var request = CriarFakerProduto.criarProdutoDtoIn();
         var idInexistente = UUID.randomUUID();
 
         when(produtoRepository.findById(idInexistente))
@@ -115,7 +115,7 @@ public class ProdutoServiceTest {
     @DisplayName("Não deve atualizar um produto quando o nome for nulo")
     public void naoDeveAtualizarProdutoQuandoNomeForNulo(){
         var produtoExistente = CriarFakerProduto.criarProduto();
-        var request = CriarFakerProduto.criarFakerProdutoDtoIn();
+        var request = CriarFakerProduto.criarProdutoDtoIn();
         request.setNome(null);
 
         when(produtoRepository.findById(produtoExistente.getId()))

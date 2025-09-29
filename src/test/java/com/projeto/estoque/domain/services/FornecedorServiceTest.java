@@ -36,7 +36,7 @@ public class FornecedorServiceTest {
     @Test
     @DisplayName("Deve criar um fornecedor com sucesso ")
     public void criarFornecedorComSucesso(){
-        var request = CriarFakerFonecedor.criarFakerFornecedorDtoIn();
+        var request = CriarFakerFonecedor.criarFornecedorDtoIn();
         var mapper = new ModelMapper();
         var fornecedor = mapper.map(request, Fornecedor.class);
         fornecedor.setId(UUID.randomUUID());
@@ -55,7 +55,7 @@ public class FornecedorServiceTest {
     @Test
     @DisplayName("Não deve criar um fornecedor quando o nome for nulo")
     public void naoDeveCriarFornecedorQuandoNomeForNulo(){
-        var request = CriarFakerFonecedor.criarFakerFornecedorDtoIn();
+        var request = CriarFakerFonecedor.criarFornecedorDtoIn();
         request.setNome(null);
 
         var fornecedorService = new FornecedorService(fornecedorRepository);
@@ -68,7 +68,7 @@ public class FornecedorServiceTest {
     @DisplayName("Deve atualizar um fornecedor com sucesso")
     public void atualizarFornecedorComSucesso(){
         var fornecedorExistente = CriarFakerFonecedor.criarFornecedor();
-        var request = CriarFakerFonecedor.criarFakerFornecedorDtoIn();
+        var request = CriarFakerFonecedor.criarFornecedorDtoIn();
         var fornecedorAtualizado = fornecedorExistente;
         fornecedorAtualizado.setNome(request.getNome());
 
@@ -89,7 +89,7 @@ public class FornecedorServiceTest {
     @Test
     @DisplayName("Não deve atualizar um fornecedor inexistente")
     public void naoDeveAtualizarFornecedorInexistente(){
-        var request = CriarFakerFonecedor.criarFakerFornecedorDtoIn();
+        var request = CriarFakerFonecedor.criarFornecedorDtoIn();
         var idInexistente = UUID.randomUUID();
 
         when(fornecedorRepository.findById(idInexistente))
@@ -106,7 +106,7 @@ public class FornecedorServiceTest {
     @DisplayName("Não deve atualizar um fornecedor quando o nome for nulo")
     public void naoDeveAtualizarFornecedorQuandoNomeForNulo(){
         var fornecedorExistente = CriarFakerFonecedor.criarFornecedor();
-        var request = CriarFakerFonecedor.criarFakerFornecedorDtoIn();
+        var request = CriarFakerFonecedor.criarFornecedorDtoIn();
         request.setNome(null);
 
         when(fornecedorRepository.findById(fornecedorExistente.getId()))
