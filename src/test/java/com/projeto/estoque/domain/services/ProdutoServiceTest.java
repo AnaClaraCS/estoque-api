@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.modelmapper.ModelMapper;
@@ -18,14 +19,15 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-import com.projeto.domain.components.RabbitMQProducer;
-import com.projeto.domain.entities.Produto;
-import com.projeto.domain.exceptions.ProdutoDeveTerNomeValidoException;
-import com.projeto.domain.exceptions.ProdutoNaoEncontradoException;
-import com.projeto.domain.repository.ProdutoRepository;
-import com.projeto.domain.services.FornecedorService;
-import com.projeto.domain.services.ProdutoService;
+import com.projeto.estoque.application.services.FornecedorService;
+import com.projeto.estoque.application.services.ProdutoService;
+import com.projeto.estoque.domain.entities.Produto;
+import com.projeto.estoque.application.exceptions.ProdutoDeveTerNomeValidoException;
+import com.projeto.estoque.application.exceptions.ProdutoNaoEncontradoException;
+import com.projeto.estoque.domain.util.CriarFakerFonecedor;
 import com.projeto.estoque.domain.util.CriarFakerProduto;
+import com.projeto.estoque.infrastructure.components.RabbitMQProducer;
+import com.projeto.estoque.infrastructure.repository.ProdutoRepository;
 
 public class ProdutoServiceTest {
 
@@ -33,10 +35,11 @@ public class ProdutoServiceTest {
     private FornecedorService fornecedorService;
     private RabbitMQProducer rabbitMQProducer;
 
+    @BeforeEach
     public void setUp() {
-        mock(ProdutoRepository.class);
-        mock(FornecedorService.class);
-        mock(RabbitMQProducer.class);
+        produtoRepository = mock(ProdutoRepository.class);
+        fornecedorService = mock(FornecedorService.class);
+        rabbitMQProducer = mock(RabbitMQProducer.class);
     }
     
     @Test
@@ -44,8 +47,13 @@ public class ProdutoServiceTest {
     public void criarProdutoComSucesso(){
         var request = CriarFakerProduto.criarProdutoDtoIn();
         var mapper = new ModelMapper();
+        var fornecedorOut = CriarFakerFonecedor.criarFornecedorDtoOut();
+        request.setFornecedorId(fornecedorOut.getId());
         var produto = mapper.map(request, Produto.class);
         produto.setId(UUID.randomUUID());
+
+        when(fornecedorService.buscar(request.getFornecedorId()))
+            .thenReturn(fornecedorOut);
 
         when(produtoRepository.save(any(Produto.class)))
             .thenReturn(produto);

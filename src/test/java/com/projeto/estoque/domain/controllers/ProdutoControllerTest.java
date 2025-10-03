@@ -20,12 +20,12 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.projeto.domain.controllers.ProdutoController;
-import com.projeto.domain.dtos.ProdutoDtoIn;
-import com.projeto.domain.dtos.ProdutoDtoOut;
-import com.projeto.domain.exceptions.ProdutoNaoEncontradoException;
-import com.projeto.domain.services.ProdutoService;
+import com.projeto.estoque.application.dtos.ProdutoDtoIn;
+import com.projeto.estoque.application.dtos.ProdutoDtoOut;
+import com.projeto.estoque.application.services.ProdutoService;
+import com.projeto.estoque.application.exceptions.ProdutoNaoEncontradoException;
 import com.projeto.estoque.domain.util.CriarFakerProduto;
+import com.projeto.estoque.infrastructure.controllers.ProdutoController;
 
 @WebMvcTest(ProdutoController.class)
 public class ProdutoControllerTest {
@@ -51,7 +51,7 @@ public class ProdutoControllerTest {
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
-        mockMvc.perform(post("BASE_URL")
+        mockMvc.perform(post(BASE_URL)
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isOk())
@@ -71,7 +71,7 @@ public class ProdutoControllerTest {
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.nome").value("Nome deve ter entre 8 e 100 caracteres"));
+            .andExpect(jsonPath("$.nome").value("Nome é obrigatório"));
     }
 
     @Test
@@ -108,7 +108,7 @@ public class ProdutoControllerTest {
                 .contentType("application/json")
                 .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.nome").value("Nome deve ter entre 8 e 100 caracteres"));
+            .andExpect(jsonPath("$.nome").value("Nome é obrigatório"));
     }
 
     @Test

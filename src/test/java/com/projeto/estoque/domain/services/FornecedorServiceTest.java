@@ -11,26 +11,32 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.UUID;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.modelmapper.ModelMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 
-import com.projeto.domain.entities.Fornecedor;
-import com.projeto.domain.exceptions.FornecedorDeveTerNomeValidoException;
-import com.projeto.domain.exceptions.FornecedorNaoEncontradoException;
-import com.projeto.domain.repository.FornecedorRepository;
-import com.projeto.domain.services.FornecedorService;
+import com.projeto.estoque.application.services.FornecedorService;
+import com.projeto.estoque.domain.entities.Fornecedor;
+import com.projeto.estoque.application.exceptions.FornecedorDeveTerNomeValidoException;
+import com.projeto.estoque.application.exceptions.FornecedorNaoEncontradoException;
 import com.projeto.estoque.domain.util.CriarFakerFonecedor;
+import com.projeto.estoque.infrastructure.repository.FornecedorRepository;
 
 public class FornecedorServiceTest {
 
+    @Mock
     private FornecedorRepository fornecedorRepository;
 
+    @BeforeEach
     public void setUp() {
-        mock(FornecedorRepository.class);
+        fornecedorRepository = mock(FornecedorRepository.class);
     }
     
     @Test

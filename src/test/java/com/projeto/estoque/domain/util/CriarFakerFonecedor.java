@@ -3,9 +3,9 @@ package com.projeto.estoque.domain.util;
 import java.util.UUID;
 
 import com.github.javafaker.Faker;
-import com.projeto.domain.dtos.FornecedorDtoIn;
-import com.projeto.domain.dtos.FornecedorDtoOut;
-import com.projeto.domain.entities.Fornecedor;
+import com.projeto.estoque.application.dtos.FornecedorDtoIn;
+import com.projeto.estoque.application.dtos.FornecedorDtoOut;
+import com.projeto.estoque.domain.entities.Fornecedor;
 
 public class CriarFakerFonecedor {
 
