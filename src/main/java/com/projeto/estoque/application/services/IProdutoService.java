@@ -12,5 +12,5 @@ public interface IProdutoService {
     public ProdutoDtoOut buscar(UUID id);
     public ProdutoDtoOut atualizar(UUID id, ProdutoDtoIn produtoIn);
     public ProdutoDtoOut deletar(UUID id);
-    public Page<ProdutoDtoOut> consultar(int page, int size, String sortBy, String direction);
+    public Page<ProdutoDtoOut> consultar(int page, int size, String sortBy, String direction, UUID fornecedorId);
 }

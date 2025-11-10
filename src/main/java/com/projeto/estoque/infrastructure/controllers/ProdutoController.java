@@ -55,9 +55,10 @@ public class ProdutoController {
 		@RequestParam(defaultValue = "0") int pagina,
 		@RequestParam(defaultValue = "25") int qtdRegistros,
 		@RequestParam(defaultValue = "nome") String campoOrdenacao,
-		@RequestParam(defaultValue = "asc") String tipoOrdenacao
+		@RequestParam(defaultValue = "asc") String tipoOrdenacao,
+		@RequestParam(required = false) UUID fornecedorId
 	){
-		return ResponseEntity.ok(produtoService.consultar(pagina, qtdRegistros, campoOrdenacao, tipoOrdenacao));
+		return ResponseEntity.ok(produtoService.consultar(pagina, qtdRegistros, campoOrdenacao, tipoOrdenacao, fornecedorId));
 	}
 
 	@GetMapping("/{id}")

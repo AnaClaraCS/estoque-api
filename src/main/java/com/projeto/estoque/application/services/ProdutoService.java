@@ -7,11 +7,15 @@ import com.projeto.estoque.application.dtos.ProdutoDtoIn;
 import com.projeto.estoque.application.dtos.ProdutoDtoOut;
 import com.projeto.estoque.domain.entities.Fornecedor;
 import com.projeto.estoque.domain.entities.Produto;
+import com.projeto.estoque.application.exceptions.FornecedorNaoEncontradoException;
 import com.projeto.estoque.application.exceptions.ProdutoDeveTerNomeValidoException;
 import com.projeto.estoque.application.exceptions.ProdutoNaoEncontradoException;
 import com.projeto.estoque.infrastructure.components.RabbitMQProducer;
 import com.projeto.estoque.infrastructure.events.ProdutoLog;
+import com.projeto.estoque.infrastructure.repository.FornecedorRepository;
 import com.projeto.estoque.infrastructure.repository.ProdutoRepository;
+
+import jakarta.transaction.Transactional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -23,30 +27,32 @@ import org.springframework.stereotype.Service;
 public class ProdutoService implements IProdutoService {
 
     private final ProdutoRepository produtoRepository;
-    private final FornecedorService fornecedorService;
+    private final FornecedorRepository fornecedorRepository;
     private final RabbitMQProducer rabbitMQProducer;
 
     public ProdutoService(
         ProdutoRepository produtoRepository, 
-        FornecedorService fornecedorService,
+        FornecedorRepository fornecedorRepository,
         RabbitMQProducer rabbitMQProducer) {
         this.produtoRepository = produtoRepository;
-        this.fornecedorService = fornecedorService;
+        this.fornecedorRepository = fornecedorRepository;
         this.rabbitMQProducer = rabbitMQProducer;
     }
 
     @Override
+    @Transactional
     public ProdutoDtoOut criar(ProdutoDtoIn produtoIn) {
         if(produtoIn.getNome() == null || produtoIn.getNome().isBlank()) {
             throw new ProdutoDeveTerNomeValidoException();
         }
         var mapper = new ModelMapper();
 
-        var fornecedorOut = fornecedorService.buscar(produtoIn.getFornecedorId());
-        Fornecedor fornecedor = mapper.map(fornecedorOut, Fornecedor.class);
+        Fornecedor fornecedor = fornecedorRepository.findById(produtoIn.getFornecedorId())
+            .orElseThrow(() -> new FornecedorNaoEncontradoException(produtoIn.getFornecedorId()));
 
         var produto = mapper.map(produtoIn, Produto.class);
         produto.setFornecedor(fornecedor);
+        produto.setId(null);
         produto = produtoRepository.save(produto);
         var produtoOut = mapper.map(produto, ProdutoDtoOut.class);
 
@@ -75,6 +81,8 @@ public class ProdutoService implements IProdutoService {
         var produto = produtoRepository.findById(id)
             .orElseThrow(() -> new ProdutoNaoEncontradoException(id));
         var mapper = new ModelMapper();
+        mapper.typeMap(ProdutoDtoIn.class, Produto.class)
+          .addMappings(m -> m.skip(Produto::setId));
         mapper.map(produtoIn, produto);
         produto = produtoRepository.save(produto);
         var produtoOut = mapper.map(produto, ProdutoDtoOut.class);
@@ -92,12 +100,19 @@ public class ProdutoService implements IProdutoService {
     }
 
     @Override
-    public Page<ProdutoDtoOut> consultar(int page, int size, String sortBy, String direction) {
+    public Page<ProdutoDtoOut> consultar(int page, int size, String sortBy, String direction, UUID fornecedorId) {
         var sort = direction.equalsIgnoreCase("asc") ? 
                     Sort.by(Sort.Order.asc(sortBy)) : 
                     Sort.by(Sort.Order.desc(sortBy));
         var pageable = PageRequest.of(page, size, sort);
-        var produtos = produtoRepository.findAll(pageable);
+
+        Page<Produto> produtos;
+        if (fornecedorId != null) {
+            produtos = produtoRepository.findByFornecedorId(fornecedorId, pageable);
+        } else {
+            produtos = produtoRepository.findAll(pageable);
+        }
+        
         var mapper = new ModelMapper();
         return produtos.map(produto -> mapper.map(produto, ProdutoDtoOut.class));
     }

@@ -195,7 +195,7 @@ public class ProdutoControllerTest {
         produto2.setNome("Beta Traders");
         var page = new org.springframework.data.domain.PageImpl<ProdutoDtoOut>(java.util.List.of(produto1, produto2));
 
-        when(produtoService.consultar(0, 25,"nome", "asc")).thenReturn(page);
+        when(produtoService.consultar(0, 25,"nome", "asc", null)).thenReturn(page);
 
         mockMvc.perform(get(BASE_URL)
                 .contentType("application/json"))
