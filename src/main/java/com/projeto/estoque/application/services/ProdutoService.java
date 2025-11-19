@@ -3,25 +3,25 @@ package com.projeto.estoque.application.services;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
 import com.projeto.estoque.application.dtos.ProdutoDtoIn;
 import com.projeto.estoque.application.dtos.ProdutoDtoOut;
-import com.projeto.estoque.domain.entities.Fornecedor;
-import com.projeto.estoque.domain.entities.Produto;
 import com.projeto.estoque.application.exceptions.FornecedorNaoEncontradoException;
 import com.projeto.estoque.application.exceptions.ProdutoDeveTerNomeValidoException;
 import com.projeto.estoque.application.exceptions.ProdutoNaoEncontradoException;
+import com.projeto.estoque.domain.entities.Fornecedor;
+import com.projeto.estoque.domain.entities.Produto;
 import com.projeto.estoque.infrastructure.components.RabbitMQProducer;
 import com.projeto.estoque.infrastructure.events.ProdutoLog;
 import com.projeto.estoque.infrastructure.repository.FornecedorRepository;
 import com.projeto.estoque.infrastructure.repository.ProdutoRepository;
 
 import jakarta.transaction.Transactional;
-
-import org.modelmapper.ModelMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
 
 @Service
 public class ProdutoService implements IProdutoService {
@@ -60,6 +60,7 @@ public class ProdutoService implements IProdutoService {
         produtoLog.setFornecedorNome(fornecedor.getNome());
         produtoLog.setTimestamp(LocalDate.now());
         this.rabbitMQProducer.send(produtoLog);
+        System.out.println("\n\n\n\n\n\n\n\n\nProduto criado e mensagem enviada para a fila RabbitMQ.\n\n\n\n\n\n\n\n\n");
         
         return produtoOut;
     }
@@ -84,6 +85,7 @@ public class ProdutoService implements IProdutoService {
         mapper.typeMap(ProdutoDtoIn.class, Produto.class)
           .addMappings(m -> m.skip(Produto::setId));
         mapper.map(produtoIn, produto);
+        produto.setId(id);
         produto = produtoRepository.save(produto);
         var produtoOut = mapper.map(produto, ProdutoDtoOut.class);
         return produtoOut;

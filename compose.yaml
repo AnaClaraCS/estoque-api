@@ -12,28 +12,6 @@ services:
     networks:
       - estoque-api-network
 
-  rabbitmq:
-    image: rabbitmq:3-management
-    environment:
-      - 'RABBITMQ_DEFAULT_PASS=secret'
-      - 'RABBITMQ_DEFAULT_USER=myuser'
-    container_name: estoque-rabbitmq
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    networks:
-      - estoque-api-network
-
-  mongodb:
-    image: mongo:6
-    container_name: estoque-mongodb
-    ports:
-      - "27017:27017"
-    volumes:
-      - estoque-api_mongo_data:/data/db
-    networks:
-      - estoque-api-network
-
   api:
     build: .
     container_name: estoque-api
@@ -41,14 +19,11 @@ services:
       - "8080:8080"
     depends_on:
       - postgres
-      - rabbitmq
-      - mongodb
     networks:
       - estoque-api-network
 
 volumes:
   estoque-api_postgres_data:
-  estoque-api_mongo_data:
 
 networks:
   estoque-api-network:
